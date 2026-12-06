@@ -1,0 +1,164 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F7F4FB
+skinparam classBorderColor #674783
+skinparam packageStyle rectangle
+hide empty members
+title Ejercicio2 · A3 · Command
+package "comando" {
+  interface Comando <<Command>> {
+    +ejecutar() : String
+  }
+  class CompletarTareaComando <<ConcreteCommand>> {
+    -gestor : GestorTareas
+    -id : int
+    +ejecutar() : String
+  }
+  class ControladorTareas <<Controller>> {
+    -gestor : GestorTareas
+    -vista : VistaTareas
+    -ejecutor : EjecutorComandos
+    -registrar() : void
+    -modificar() : void
+    -eliminar() : void
+    -ejecutar(Comando comando) : void
+    -seleccion() : int
+    -fecha() : LocalDate
+    -intentar(Runnable accion) : void
+    -finalizar(String mensaje) : void
+    -actualizar() : void
+  }
+  class CrearTareaComando <<ConcreteCommand>> {
+    -gestor : GestorTareas
+    -titulo : String
+    -descripcion : String
+    -responsable : String
+    -prioridad : Prioridad
+    -estado : Estado
+    -entrega : LocalDate
+    +ejecutar() : String
+  }
+  class EjecutorComandos <<Invoker>> {
+    -resultados : ArrayList<String>
+    +ejecutar(Comando comando) : void
+    +resultados() : List<String>
+  }
+  class EliminarTareaComando <<ConcreteCommand>> {
+    -gestor : GestorTareas
+    -id : int
+    +ejecutar() : String
+  }
+  enum Estado {
+    PENDIENTE
+    EN_PROGRESO
+    COMPLETADA
+    -texto : String
+  }
+  class Estilo {
+    +ventana(JFrame ventana, String ejercicio) : JPanel
+    +mostrar(JFrame ventana, int ancho, int alto) : void
+    +tabla(JTable tabla) : void
+    +registro() : JTextArea
+    +panelRegistro(String titulo, JTextArea texto) : JScrollPane
+  }
+  class GestorTareas <<Receiver>> {
+    -tareas : ArrayList<Tarea>
+    -siguienteId : int
+    +listar() : List<Tarea>
+    +consultar(int id) : Tarea
+    +crear(String titulo, String descripcion, String responsable, Prioridad prioridad, Estado estado, LocalDate entrega) : Tarea
+    -registrar(String titulo, String descripcion, String responsable, Prioridad prioridad, Estado estado, LocalDate creacion, LocalDate entrega) : Tarea
+    +modificar(int id, String titulo, String descripcion, String responsable, Prioridad prioridad, Estado estado, LocalDate entrega) : Tarea
+    +eliminar(int id) : Tarea
+    +cambiarEstado(int id, Estado estado) : Tarea
+    +cargarEjemplos() : void
+  }
+  class Main {
+    +main(String[] argumentos) : void
+  }
+  class ModificarTareaComando <<ConcreteCommand>> {
+    -gestor : GestorTareas
+    -id : int
+    -titulo : String
+    -descripcion : String
+    -responsable : String
+    -prioridad : Prioridad
+    -estado : Estado
+    -entrega : LocalDate
+    +ejecutar() : String
+  }
+  enum Prioridad {
+    Alta
+    Media
+    Baja
+  }
+  class Tarea <<record>> {
+    -id : int
+    -titulo : String
+    -descripcion : String
+    -responsable : String
+    -prioridad : Prioridad
+    -estado : Estado
+    -creacion : LocalDate
+    -entrega : LocalDate
+  }
+  class VistaTareas <<View>> {
+    -filas : DefaultTableModel
+    -tabla : JTable
+    -titulo : JTextField
+    -prioridad : JComboBox<Prioridad>
+    -estado : JComboBox<Estado>
+    -acciones : JPanel
+    -mensaje : JLabel
+    -comandos : JTextArea
+    -campo(JPanel panel, String nombre, JComponent entrada) : void
+    +alPulsar(String texto, Runnable accion) : void
+    +mostrar(List<Tarea> tareas) : void
+    +alSeleccionar(Runnable accion) : void
+    +idSeleccionado() : Integer
+    +cargar(Tarea tarea) : void
+    +limpiar() : void
+    +titulo() : String
+    +descripcion() : String
+    +responsable() : String
+    +entrega() : String
+    +prioridad() : Prioridad
+    +estado() : Estado
+    +mensaje(String texto) : void
+    +confirmarEliminacion(int id) : boolean
+    +error(String texto) : void
+    +mostrarComandos(List<String> resultados) : void
+  }
+}
+class JFrame <<Swing>>
+VistaTareas --|> JFrame
+Main ..> VistaTareas
+Main ..> ControladorTareas
+VistaTareas ..> Tarea
+VistaTareas ..> Estilo
+ControladorTareas ..> Tarea
+EjecutorComandos ..> Comando : ejecuta
+ControladorTareas ..> CompletarTareaComando : crea
+ControladorTareas ..> CrearTareaComando : crea
+ControladorTareas ..> EliminarTareaComando : crea
+ControladorTareas ..> ModificarTareaComando : crea
+Main ..> Estilo
+CompletarTareaComando --> GestorTareas : gestor
+CompletarTareaComando ..|> Comando
+ControladorTareas --> "1" GestorTareas : gestor
+ControladorTareas --> "1" VistaTareas : vista
+ControladorTareas --> "1" EjecutorComandos : ejecutor
+CrearTareaComando --> GestorTareas : gestor
+CrearTareaComando --> Prioridad : prioridad
+CrearTareaComando --> Estado : estado
+CrearTareaComando ..|> Comando
+EliminarTareaComando --> GestorTareas : gestor
+EliminarTareaComando ..|> Comando
+GestorTareas --> "0..*" Tarea : tareas
+ModificarTareaComando --> GestorTareas : gestor
+ModificarTareaComando --> Prioridad : prioridad
+ModificarTareaComando --> Estado : estado
+ModificarTareaComando ..|> Comando
+Tarea --> Prioridad : prioridad
+Tarea --> Estado : estado
+@enduml

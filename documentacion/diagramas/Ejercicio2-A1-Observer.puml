@@ -1,0 +1,87 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F7F4FB
+skinparam classBorderColor #674783
+skinparam packageStyle rectangle
+hide empty members
+title Ejercicio2 · A1 · Observer
+package "observador" {
+  class Cambio {
+    -titulo : String
+    -anterior : Estado
+    -nuevo : Estado
+    -momento : LocalDateTime
+  }
+  enum Estado {
+    PENDIENTE
+    EN_PROGRESO
+    COMPLETADA
+    -texto : String
+  }
+  class Estilo {
+    +ventana(JFrame ventana, String ejercicio) : JPanel
+    +mostrar(JFrame ventana, int ancho, int alto) : void
+    +registro() : JTextArea
+    +panelRegistro(String titulo, JTextArea texto) : JScrollPane
+  }
+  class Main {
+    +main(String[] argumentos) : void
+    -mostrar() : void
+    -suscripcion(String nombre, Sujeto sujeto, Observador observador) : JCheckBox
+  }
+  interface Observador <<Observer>> {
+    +actualizar(Cambio cambio) : void
+  }
+  class ObservadorEstadisticas <<ConcreteObserver>> {
+    -cambios : int
+    -completada : boolean
+    +actualizar(Cambio cambio) : void
+    +cambios() : int
+    +completada() : boolean
+  }
+  class ObservadorHistorial <<ConcreteObserver>> {
+    -registros : ArrayList<Cambio>
+    +actualizar(Cambio evento) : void
+    +registros() : List<Cambio>
+  }
+  class ObservadorNotificaciones <<ConcreteObserver>> {
+    -registros : ArrayList<String>
+    +actualizar(Cambio evento) : void
+    +registros() : List<String>
+  }
+  interface Sujeto <<Subject>> {
+    +suscribir(Observador observador) : void
+    +desuscribir(Observador observador) : void
+  }
+  class TareaObservable <<Subject>> {
+    -titulo : String
+    -estado : Estado
+    -observadores : ArrayList<Observador>
+    +titulo() : String
+    +estado() : Estado
+    +suscribir(Observador observador) : void
+    +desuscribir(Observador observador) : void
+    +cambiarEstado(Estado nuevo) : void
+    -notificar(Cambio cambio) : void
+  }
+}
+Observador ..> Cambio
+TareaObservable ..> Cambio : publica
+Sujeto ..> Observador
+Main ..> TareaObservable
+Main ..> Sujeto
+Main ..> Observador
+Main ..> ObservadorNotificaciones
+Main ..> ObservadorEstadisticas
+Main ..> ObservadorHistorial
+Main ..> Estilo
+Cambio --> Estado : anterior
+Cambio --> Estado : nuevo
+ObservadorEstadisticas ..|> Observador
+ObservadorHistorial --> "0..*" Cambio : registros
+ObservadorHistorial ..|> Observador
+ObservadorNotificaciones ..|> Observador
+TareaObservable --> "1" Estado : estado
+TareaObservable --> "0..*" Observador : observadores
+TareaObservable ..|> Sujeto
+@enduml

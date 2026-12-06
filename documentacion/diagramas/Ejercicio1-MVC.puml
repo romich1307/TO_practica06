@@ -1,0 +1,106 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F7F4FB
+skinparam classBorderColor #674783
+skinparam packageStyle rectangle
+hide empty members
+title Ejercicio1 · MVC
+package "mvc" {
+  class Main {
+    +main(String[] argumentos) : void
+  }
+}
+package "mvc.controlador" {
+  class ControladorTareas <<Controller>> {
+    -gestor : GestorTareas
+    -vista : VistaTareas
+    -registrar() : void
+    -modificar() : void
+    -eliminar() : void
+    -seleccion() : int
+    -fecha() : LocalDate
+    -intentar(Runnable accion) : void
+    -finalizar(String mensaje) : void
+    -actualizar() : void
+  }
+}
+package "mvc.modelo" {
+  enum Estado {
+    PENDIENTE
+    EN_PROGRESO
+    COMPLETADA
+    -texto : String
+  }
+  class GestorTareas <<Model>> {
+    -tareas : ArrayList<Tarea>
+    -siguienteId : int
+    +listar() : List<Tarea>
+    +consultar(int id) : Tarea
+    +crear(String titulo, String descripcion, String responsable, Prioridad prioridad, Estado estado, LocalDate entrega) : Tarea
+    -registrar(String titulo, String descripcion, String responsable, Prioridad prioridad, Estado estado, LocalDate creacion, LocalDate entrega) : Tarea
+    +modificar(int id, String titulo, String descripcion, String responsable, Prioridad prioridad, Estado estado, LocalDate entrega) : Tarea
+    +eliminar(int id) : Tarea
+    +cargarEjemplos() : void
+  }
+  enum Prioridad {
+    Alta
+    Media
+    Baja
+  }
+  class Tarea <<Model>> {
+    -id : int
+    -titulo : String
+    -descripcion : String
+    -responsable : String
+    -prioridad : Prioridad
+    -estado : Estado
+    -creacion : LocalDate
+    -entrega : LocalDate
+  }
+}
+package "mvc.vista" {
+  class Estilo {
+    +ventana(JFrame ventana, String ejercicio) : JPanel
+    +mostrar(JFrame ventana, int ancho, int alto) : void
+    +tabla(JTable tabla) : void
+  }
+  class VistaTareas <<View>> {
+    -filas : DefaultTableModel
+    -tabla : JTable
+    -titulo : JTextField
+    -prioridad : JComboBox<Prioridad>
+    -estado : JComboBox<Estado>
+    -acciones : JPanel
+    -mensaje : JLabel
+    -campo(JPanel panel, String nombre, JComponent entrada) : void
+    +alPulsar(String texto, Runnable accion) : void
+    +mostrar(List<Tarea> tareas) : void
+    +alSeleccionar(Runnable accion) : void
+    +idSeleccionado() : Integer
+    +cargar(Tarea tarea) : void
+    +limpiar() : void
+    +titulo() : String
+    +descripcion() : String
+    +responsable() : String
+    +entrega() : String
+    +prioridad() : Prioridad
+    +estado() : Estado
+    +mensaje(String texto) : void
+    +confirmarEliminacion(int id) : boolean
+    +error(String texto) : void
+  }
+}
+class JFrame <<Swing>>
+VistaTareas --|> JFrame
+Main ..> VistaTareas
+Main ..> ControladorTareas
+VistaTareas ..> Tarea
+VistaTareas ..> Estilo
+ControladorTareas ..> Tarea
+Main ..> Estilo
+ControladorTareas --> "1" GestorTareas : gestor
+ControladorTareas --> "1" VistaTareas : vista
+GestorTareas --> "0..*" Tarea : tareas
+Tarea --> Prioridad : prioridad
+Tarea --> Estado : estado
+@enduml

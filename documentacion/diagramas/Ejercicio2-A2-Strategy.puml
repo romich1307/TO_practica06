@@ -1,0 +1,76 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F7F4FB
+skinparam classBorderColor #674783
+skinparam packageStyle rectangle
+hide empty members
+title Ejercicio2 · A2 · Strategy
+package "estrategia" {
+  enum Estado {
+    PENDIENTE
+    EN_PROGRESO
+    COMPLETADA
+    -texto : String
+  }
+  class Estilo {
+    +ventana(JFrame ventana, String ejercicio) : JPanel
+    +mostrar(JFrame ventana, int ancho, int alto) : void
+    +tabla(JTable tabla) : void
+  }
+  interface EstrategiaOrdenamiento <<Strategy>> {
+  }
+  class Main {
+    +main(String[] argumentos) : void
+    +ejemplos() : List<Tarea>
+    -mostrar() : void
+  }
+  class OrdenarPorFechaCreacion <<ConcreteStrategy>> {
+    -criterio : Comparator<Tarea>
+    +compare(Tarea primera, Tarea segunda) : int
+  }
+  class OrdenarPorFechaEntrega <<ConcreteStrategy>> {
+    -criterio : Comparator<Tarea>
+    +compare(Tarea primera, Tarea segunda) : int
+  }
+  class OrdenarPorPrioridad <<ConcreteStrategy>> {
+    -criterio : Comparator<Tarea>
+    +compare(Tarea primera, Tarea segunda) : int
+  }
+  class OrganizadorTareas <<Context>> {
+    -estrategia : EstrategiaOrdenamiento
+    +seleccionar(EstrategiaOrdenamiento estrategia) : void
+    +estrategia() : EstrategiaOrdenamiento
+    +ordenar(List<Tarea> tareas) : List<Tarea>
+  }
+  enum Prioridad {
+    Alta
+    Media
+    Baja
+  }
+  class Tarea <<record>> {
+    -id : int
+    -titulo : String
+    -responsable : String
+    -prioridad : Prioridad
+    -estado : Estado
+    -creacion : LocalDate
+    -entrega : LocalDate
+  }
+}
+interface "Comparator<Tarea>" as Comparador <<Java>>
+EstrategiaOrdenamiento --|> Comparador
+OrganizadorTareas ..> Tarea
+EstrategiaOrdenamiento ..> Tarea
+Main ..> OrdenarPorFechaCreacion
+Main ..> OrdenarPorFechaEntrega
+Main ..> OrdenarPorPrioridad
+Main ..> OrganizadorTareas
+Main ..> Tarea
+Main ..> Estilo
+OrdenarPorFechaCreacion ..|> EstrategiaOrdenamiento
+OrdenarPorFechaEntrega ..|> EstrategiaOrdenamiento
+OrdenarPorPrioridad ..|> EstrategiaOrdenamiento
+OrganizadorTareas --> "1" EstrategiaOrdenamiento : estrategia
+Tarea --> Prioridad : prioridad
+Tarea --> Estado : estado
+@enduml
